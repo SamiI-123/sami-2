@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlantCare AI - PWP Diagnosis</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="header-top">
+        <h1>PlantCare AI</h1>
+        <button id="settings-btn" class="icon-btn" aria-label="Model Settings">
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L5.16 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.04.64.09.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .43.17.47.41l.36 2.54c.59.24 1.13.57 1.62.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.08-.47-.12-.61l-2.03-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </div>
+      
+      <div id="model-config-panel" class="config-panel" style="display: none;">
+        <h3>Model Configuration</h3>
+        <div class="current-model-display">
+          <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+          <span id="model-name-text">plant_disease_recog_model_pwp.keras</span>
+        </div>
+        
+        <div id="model-stats" class="model-stats" style="display: none;">
+          <div class="stat-row"><span>Type:</span> <span id="stat-type">-</span></div>
+          <div class="stat-row"><span>Size:</span> <span id="stat-size">-</span></div>
+          <div class="stat-row"><span>Modified:</span> <span id="stat-date">-</span></div>
+        </div>
+
+        <div class="file-upload-wrapper">
+          <label for="model-input" class="btn btn-secondary btn-small">Change .keras Model</label>
+          <input type="file" id="model-input" accept=".keras,.h5,.json" style="display: none;">
+        </div>
+      </div>
+
+      <div class="model-badge">
+        <span>Active Engine: <strong id="badge-model-name">plant_disease_recog_model_pwp.keras</strong></span>
+      </div>
+    </header>
+
+    <section class="media-capture">
+      <div class="video-container" id="video-container" style="display: none;">
+        <video id="video-element" autoplay playsinline></video>
+        <button id="capture-btn" class="capture-trigger" aria-label="Capture photo"></button>
+      </div>
+      <div class="preview-container" id="preview-container" style="display: none;">
+        <img id="image-preview" src="" alt="Captured image for diagnosis">
+        <button id="clear-btn" class="clear-overlay" aria-label="Retake">
+          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#FFFFFF"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Image Adjustments Panel -->
+    <section id="adjustments-panel" class="config-panel" style="display: none;">
+      <div class="panel-header">
+        <h3>Image Enhancement</h3>
+        <button id="reset-filters-btn" class="text-link">Reset</button>
+      </div>
+      <div class="adjustment-controls">
+        <div class="control-group">
+          <label for="brightness-slider">Brightness</label>
+          <input type="range" id="brightness-slider" min="50" max="150" value="100">
+        </div>
+        <div class="control-group">
+          <label for="contrast-slider">Contrast</label>
+          <input type="range" id="contrast-slider" min="50" max="150" value="100">
+        </div>
+        <div class="control-group">
+          <label for="saturation-slider">Saturation</label>
+          <input type="range" id="saturation-slider" min="0" max="200" value="100">
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div id="input-options">
+        <label for="file-input" class="btn btn-outline" role="button">
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px" fill="currentColor"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>
+            <span>Upload Image</span>
+        </label>
+        <input type="file" id="file-input" accept="image/*" style="display: none;">
+        <button id="camera-btn" class="btn btn-outline">
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px" fill="currentColor"><path d="M20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h4.05l1.83-2h4.24l1.83 2H20v12zM12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5 5-2.24-5-5-5z"/></svg>
+            <span>Use Camera</span>
+        </button>
+      </div>
+      <button id="diagnose-btn" class="btn btn-primary" disabled>
+        Analyze with PWP Model
+      </button>
+    </section>
+
+    <section id="results-container">
+      <div id="loader" class="loader" style="display: none;"></div>
+      <div id="results-content"></div>
+      <div id="sources-container" style="display: none;">
+        <h3 class="sources-title">Scientific References</h3>
+        <ul id="sources-list"></ul>
+      </div>
+      <div id="error-message" class="error"></div>
+    </section>
+
+    <footer>
+      <p>System v2.4 | Powered by Gemini Multimodal</p>
+      <button id="share-btn" class="icon-btn" aria-label="Share Results">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.18c.52.47 1.2.77 1.96.77 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.52 9.34 6.81 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.81 0 1.52-.34 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z"/></svg>
+      </button>
+    </footer>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://esm.sh/@google/genai@^0.7.0"
+      }
+    }
+  </script>
+  <script type="module" src="index.tsx"></script>
+</body>
+</html>
